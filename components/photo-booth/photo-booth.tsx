@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useWebcam } from '@/hooks/use-webcam'
 import { EFFECTS } from '@/lib/effects'
-import { EffectEngine } from '@/lib/effects/engine'
+import { EffectEngine, type EngineStatus } from '@/lib/effects/engine'
 import { GestureController, type HandTrackingStatus } from './gesture-controller'
 import type { GestureEvent } from '@/lib/gestures/interpreter'
 import { loadImage, renderCollage, slots, CW, CH } from '@/lib/collage/render'
@@ -12,14 +12,15 @@ export function PhotoBooth(){
  const camera=useWebcam(video), active=camera.status==='active'
  const [index,setIndex]=useState(0), [hand,setHand]=useState(false), [handStatus,setHandStatus]=useState<HandTrackingStatus>('off')
  const [image,setImage]=useState<HTMLImageElement|null>(null), [shot,setShot]=useState<string|null>(null), [count,setCount]=useState<number|null>(null), [flash,setFlash]=useState(0), [error,setError]=useState('')
- const [photos,setPhotos]=useState<(HTMLImageElement|null)[]>([null,null,null,null]), [slot,setSlot]=useState(0), [framing,setFraming]=useState(false)
+ const [photos,setPhotos]=useState<(HTMLImageElement|null)[]>([null,null,null,null,null]), [slot,setSlot]=useState(0), [framing,setFraming]=useState(false)
+ const [engineStatus,setEngineStatus]=useState<EngineStatus|null>(null)
  const isCollage=index===5, ready=active||!!image
  const latest=useRef({index,image}); latest.current={index,image}
- useEffect(()=>{if(!ready||!video.current||!canvas.current)return;const e=new EffectEngine(video.current,canvas.current,()=>{});engine.current=e;e.setEffect(latest.current.index);e.setImage(latest.current.image);e.start();return()=>{e.dispose();engine.current=null}},[ready])
+ useEffect(()=>{if(!ready||!video.current||!canvas.current)return;const e=new EffectEngine(video.current,canvas.current,setEngineStatus);engine.current=e;e.setEffect(latest.current.index);e.setImage(latest.current.image);e.start();return()=>{e.dispose();engine.current=null}},[ready])
  useEffect(()=>{engine.current?.setEffect(index);setShot(null);setCount(null);setFraming(false)},[index])
  useEffect(()=>{engine.current?.setImage(image);setShot(null)},[image])
  useEffect(()=>{if(isCollage&&collage.current)void renderCollage(collage.current,photos).catch(()=>setError('Collage template could not load.'))},[isCollage,photos])
- const insert=useCallback((im:HTMLImageElement)=>{setPhotos(p=>p.map((v,i)=>i===slot?im:v));const next=photos.findIndex((v,i)=>!v&&i!==slot);setSlot(next<0?(slot+1)%4:next)},[photos,slot])
+ const insert=useCallback((im:HTMLImageElement)=>{setPhotos(p=>p.map((v,i)=>i===slot?im:v));const next=photos.findIndex((v,i)=>!v&&i!==slot);setSlot(next<0?(slot+1)%slots.length:next)},[photos,slot])
  const start=useCallback(()=>{if(isCollage){if(!active){void camera.start();setFraming(true);return}setImage(null);if(!framing){setFraming(true);return}}else if(!ready){void camera.start();return}setShot(null);setCount(c=>c===null?3:c)},[isCollage,active,ready,framing,camera.start])
  const cancel=useCallback(()=>{setCount(null);setFraming(false)},[])
  useEffect(()=>{if(count===null)return;const timer=window.setTimeout(()=>{if(count>1){setCount(count-1);return}const src=canvas.current?.toDataURL('image/png');setCount(null);setFraming(false);setFlash(v=>v+1);if(src){if(isCollage)void loadImage(src).then(insert).catch(()=>setError('Capture failed.'));else setShot(src)}},1000);return()=>clearTimeout(timer)},[count,isCollage,insert])
@@ -35,7 +36,7 @@ export function PhotoBooth(){
    <div className="kaja-frame">
     <div className="kaja-preview">
      <video ref={video} muted playsInline className="kaja-hidden-video"/>
-     <canvas ref={canvas} className="kaja-canvas" style={{visibility:ready&&(!isCollage||framing)?'visible':'hidden'}}/>
+     <canvas ref={canvas} onPointerDown={e=>{if(index!==4||!ready)return;const r=e.currentTarget.getBoundingClientRect();engine.current?.setManualFace((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)}} className="kaja-canvas" style={{visibility:ready&&(!isCollage||framing)?'visible':'hidden'}}/>
      {shot&&!isCollage&&<img className="kaja-canvas" src={shot} alt="Captured photograph"/>}
      {isCollage&&<div className="kaja-collage" style={{visibility:framing?'hidden':'visible'}}><canvas ref={collage}/><svg viewBox={`0 0 ${CW} ${CH}`} aria-label="Collage photo slots">{slots.map((p,i)=><polygon key={i} points={p.map(([x,y])=>`${x*CW},${y*CH}`).join(' ')} fill="transparent" stroke={slot===i?'#2400ff':'transparent'} strokeWidth="2" strokeDasharray="5 4" role="button" tabIndex={0} aria-label={`Photo slot ${i+1}`} onClick={()=>setSlot(i)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSlot(i)}}}/>)}</svg></div>}
      {!ready&&(!isCollage||framing)&&<div className="kaja-message"><button onClick={()=>void camera.start()}>{camera.status==='requesting'?'waiting for camera…':'enable camera'}</button>{!['idle','requesting'].includes(camera.status)&&<small>Camera: {camera.status}. You can upload a photo instead.</small>}</div>}
@@ -50,7 +51,8 @@ export function PhotoBooth(){
    </div>
    <nav className="kaja-effects" aria-label="Effects">{EFFECTS.map((e,i)=><button key={e.id} aria-pressed={index===i} onClick={()=>select(i)}><span>{e.name}</span></button>)}</nav>
    <button className="kaja-download" onClick={download} disabled={!ready&&!isCollage}>download</button>
-   {isCollage&&<small className="kaja-note">slot {slot+1} / 4 · select a slot, upload or take a photo</small>}
+   {isCollage&&<small className="kaja-note">slot {slot+1} / {slots.length} · select a slot, upload or take a photo</small>}
+   {index===4&&ready&&<small className="kaja-note">{engineStatus?.faceFound?"Click face to adjust blur":"Face not detected? Click the centre of the face."} <button onClick={()=>engine.current?.clearManualFace()}>auto</button></small>}
    {error&&<small role="alert" className="kaja-note">{error}</small>}
   </section>
   <aside className="kaja-gestures"><div className="kaja-toggle-row"><span>HAND TRACKING</span><button role="switch" aria-checked={hand} aria-label="Hand tracking" className="kaja-toggle" onClick={toggle}><span/></button></div><div>Open hand swipe left<br/>Open hand swipe right<br/>Victory sign<br/>Closed fist</div>{hand&&handStatus!=='ready'&&<small>{handStatus==='error'?'Tracking unavailable': 'Loading tracking…'}</small>}</aside>

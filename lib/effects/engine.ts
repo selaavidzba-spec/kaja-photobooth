@@ -26,6 +26,8 @@ const FACE_INTERVAL_MS = 50
  * processing resolution if the device cannot keep up.
  */
 export class EffectEngine {
+  private manualFace: {x:number;y:number}|undefined
+  private lastSeen=0
   private image: HTMLImageElement | null = null
   private video: HTMLVideoElement
   private output: HTMLCanvasElement
@@ -146,8 +148,12 @@ export class EffectEngine {
     cancelAnimationFrame(this.raf)
   }
 
+  setManualFace(x:number,y:number){this.manualFace={x,y}}
+  clearManualFace(){this.manualFace=undefined}
   setImage(image: HTMLImageElement | null) {
     this.image = image
+    this.manualFace=undefined
+    this.lastSeen=0
     this.face = null
     this.lastFaceTime = 0
     this.getEffect(this.activeIndex).reset()
@@ -222,7 +228,7 @@ export class EffectEngine {
     try {
       const result = this.faceLandmarker.detectForVideo(this.source, ts)
       const lms = result.faceLandmarks?.[0]
-      this.face = lms ? { landmarks: lms } : null
+      if(lms){this.face={landmarks:lms};this.lastSeen=now}else if(now-this.lastSeen>650)this.face=null
     } catch (error) {
       console.warn('[photo-booth] Face detection error', error)
       this.face = null
@@ -251,6 +257,7 @@ export class EffectEngine {
       delta,
       frameIndex: this.frameIndex++,
       motion: this.motion,
+      manualFace: this.manualFace,
       face: def.requiresFace ? this.face : null,
     }
     this.getEffect(this.activeIndex).render(frame, this.outCtx)

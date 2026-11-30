@@ -33,7 +33,7 @@ export const EFFECTS: EffectDefinition[] = [
     create: createPrintedMatter,
   },
   { id: "random", name: "random", description: "Face-tracked censorship artwork", requiresFace: true, create: createRandom },
-  { id: "collage", name: "collage", description: "Four-slot photographic collage", create: createPassThrough },
+  { id: "collage", name: "collage", description: "Five-slot photographic collage", create: createPassThrough },
 ]
 
 export type { EffectDefinition, VisualEffect, EffectFrame } from './types'

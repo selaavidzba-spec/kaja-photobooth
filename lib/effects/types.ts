@@ -32,6 +32,7 @@ export interface EffectFrame {
   delta: number
   frameIndex: number
   motion: MotionInfo
+  manualFace?: {x:number;y:number}
   face: FaceData | null
 }
 

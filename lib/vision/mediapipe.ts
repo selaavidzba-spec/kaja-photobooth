@@ -62,8 +62,8 @@ export async function createFaceLandmarker(): Promise<FaceLandmarker> {
       baseOptions: { modelAssetPath: FACE_MODEL, delegate },
       runningMode: 'VIDEO',
       numFaces: 1,
-      minFaceDetectionConfidence: 0.5,
-      minFacePresenceConfidence: 0.5,
+      minFaceDetectionConfidence: 0.3,
+      minFacePresenceConfidence: 0.3,
       minTrackingConfidence: 0.5,
     }),
   )

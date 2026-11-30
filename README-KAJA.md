@@ -9,3 +9,6 @@ Updated source project. Install dependencies using `pnpm install` (or `npm insta
 - Original collage artwork and existing masks are included. Typography uses Instrument Serif Regular (400) throughout the interface, with Instrument Serif Italic (400) for the J in both KAJA wordmarks. Google Fonts loads both styles at runtime; internet access to Google Fonts is required, with a generic serif fallback.
 
 Validation: modified TypeScript files passed transpile syntax diagnostics. Full dependency install/build and browser/webcam tests were not possible in the editing environment because npm registry DNS resolution failed. Verify camera permissions, MediaPipe model loading, each effect, and export on the target browser before publishing. Existing dependency versions and original four effects were retained.
+
+## Update: five-slot collage and Random
+New 2048 × 1539 template, five alpha masks, manual face-centre click and auto reset. Browser build and camera not tested in this environment.
