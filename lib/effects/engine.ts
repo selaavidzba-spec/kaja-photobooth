@@ -43,6 +43,8 @@ export class EffectEngine {
   private running = false
   private lastTime = 0
   private frameIndex = 0
+  private rendered = false
+  hasFrame() { return this.rendered }
   private motionPrev = new Float32Array(MOTION_W * MOTION_H)
   private motion: MotionInfo = {
     level: 0,
@@ -77,6 +79,7 @@ export class EffectEngine {
   }
 
   private applyQuality(level: number) {
+    this.rendered = false
     this.quality = level
     const [w, h] = QUALITY_LEVELS[level]
     this.width = w
@@ -261,6 +264,7 @@ export class EffectEngine {
       face: def.requiresFace ? this.face : null,
     }
     this.getEffect(this.activeIndex).render(frame, this.outCtx)
+    this.rendered = true
 
     this.trackPerformance(performance.now() - started, delta)
     this.emitStatus(false)

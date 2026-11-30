@@ -200,3 +200,14 @@ body{margin:0;background:#fff;color:#000}
 .kaja-message{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:16px}.kaja-message button{background:var(--kaja-blue);color:white;padding:3px 12px;cursor:pointer}.kaja-count{position:absolute;inset:0;display:grid;place-items:center;font-size:80px;color:white;text-shadow:0 1px 5px #333;pointer-events:none}.kaja-flash{position:absolute;inset:0;background:white;pointer-events:none;animation:booth-flash .5s forwards}.kaja-note{font-size:12px;margin-top:8px;text-align:center}.kaja-collage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.kaja-collage canvas,.kaja-collage svg{position:absolute;width:100%;height:100%;object-fit:contain}.kaja-collage svg polygon{cursor:pointer}
 @media(max-width:650px){.kaja{padding-top:18dvh;padding-bottom:140px}.kaja-center{width:min(92vw,78dvh)}.kaja-effects{gap:8px;flex-wrap:wrap;margin-top:22px}.kaja-download{margin-top:22px}.kaja-gestures{bottom:12px;left:12px}.kaja-logo.bottom{bottom:12px}.kaja-effects button{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.kaja-effects button,.kaja-effects button::before,.kaja-toggle span{transition:none}}
+
+/* KAJA v3: consistent light palette and touch feedback */
+html,body,.kaja{color-scheme:only light;background:#fff;color:#000;forced-color-adjust:none;-webkit-text-size-adjust:100%}
+.kaja button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.kaja-round{border:2px solid #fff;padding:3px;flex-shrink:0}
+.kaja-round svg{width:72%;height:72%}
+.kaja-effects button::before{z-index:0}.kaja-effects button span{position:relative;z-index:1}
+@media(hover:none){.kaja-effects button[data-tap=true]{color:#fff}.kaja-effects button[data-tap=true]::before{transform:scaleX(1)}}
+@media(max-width:650px){.kaja-round{width:44px;height:44px}.kaja-controls{height:58px}.kaja-effects button{font-size:16px}.kaja-hidden-video{width:2px;height:2px;opacity:.01}.kaja-effects{row-gap:12px}}
+
+.kaja-progress{position:absolute;right:2%;font-size:16px}.kaja-round:disabled{opacity:.65}.kaja-strip-result{display:flex;flex-direction:column;align-items:center;gap:12px;margin:20px 0 100px;width:100%}.kaja-strip-result img{width:min(220px,80%);height:auto;box-shadow:0 2px 14px #0002}.kaja-strip-result button{background:var(--kaja-blue);color:white;padding:5px 12px;min-height:36px}.kaja-individual{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.kaja:has(.kaja-strip-result){padding-bottom:150px}.kaja:has(.kaja-strip-result) .kaja-gestures{bottom:12px}
